@@ -60,10 +60,14 @@ void free_matrix() {
 long long traverse_row_major() {
     long long sum = 0;
     
-    // ============================================
-    // TODO: Implement row-major traversal
-    // Visit elements in order: [0][0], [0][1], [0][2], ... [1][0], [1][1], ...
-    // ============================================
+    // Row-major: outer loop over rows, inner loop over columns.
+    // Consecutive iterations touch consecutive ints in the same row,
+    // so each 64-byte cache line (16 ints) is fully used before moving on.
+    for (int i = 0; i < current_size; i++) {
+        for (int j = 0; j < current_size; j++) {
+            sum += matrix[i][j];
+        }
+    }
     
     return sum;
 }
@@ -79,10 +83,14 @@ long long traverse_row_major() {
 long long traverse_column_major() {
     long long sum = 0;
     
-    // ============================================
-    // TODO: Implement column-major traversal
-    // Visit elements in order: [0][0], [1][0], [2][0], ... [0][1], [1][1], ...
-    // ============================================
+    // Column-major: outer loop over columns, inner loop over rows.
+    // Each step jumps to a different row (a different heap allocation),
+    // so almost every access lands on a new cache line.
+    for (int j = 0; j < current_size; j++) {
+        for (int i = 0; i < current_size; i++) {
+            sum += matrix[i][j];
+        }
+    }
     
     return sum;
 }
