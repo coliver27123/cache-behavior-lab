@@ -34,11 +34,11 @@ Both functions compiled in Compiler Explorer with **x86-64 gcc 13.2, -O2**.
 
 **Row-major:**
 
-![Row-major assembly at -O2](images/row_major_O2.jpg)
+![Row-major assembly at -O2](https://lh3.googleusercontent.com/d/1fYHx7Ndw2nJG1Z22A3gR1lQdtM5o3l4q)
 
 **Column-major:**
 
-![Column-major assembly at -O2](images/column_major_O2.jpg)
+![Column-major assembly at -O2](https://lh3.googleusercontent.com/d/1ZBcT4WSV64kg0StBPz-1sI567SmQb0wg)
 
 The two outputs are almost the same: both are about 20 instructions with two nested loops, using the same `movsx` (load an int), `add`, `cmp`, and `jne` pattern. The only real difference is in the inner loop. Row-major loads the row pointer once per row and then steps through memory 4 bytes at a time (`add rax, 4`). Column-major has to load a different row pointer on every iteration (`mov rcx, QWORD PTR [rax]`, then `add rax, 8`) and then read the int at offset `rsi` inside that row. That is just one extra load per element, which cannot explain a 9x to 14x slowdown. Since the instructions are nearly identical but the speed is not, the difference has to come from the memory system, specifically how well each pattern uses the CPU cache, not from the code the compiler generates.
 
